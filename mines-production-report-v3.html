@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mines Production Report</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f8;
+      color: #1e293b;
+    }
+
+    .report-header {
+      background-color: #1e293b;
+      color: #ffffff;
+      padding: 20px 32px;
+      border-bottom: 4px solid #f59e0b;
+    }
+
+    .report-header h1 {
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .report-content {
+      max-width: 1450px;
+      margin: 24px auto;
+      padding: 24px;
+      background-color: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .form-section h2 {
+      font-size: 18px;
+      color: #1e293b;
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .form-section h3 {
+      font-size: 15px;
+      color: #334155;
+      margin-top: 20px;
+      margin-bottom: 12px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    .form-group input {
+      padding: 9px 12px;
+      font-size: 15px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus {
+      border-color: #f59e0b;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .data-table th {
+      background-color: #1e293b;
+      color: #ffffff;
+      font-weight: 600;
+      padding: 10px 12px;
+      text-align: left;
+      border-right: 1px solid #334155;
+    }
+
+    .data-table td {
+      padding: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      border-right: 1px solid #e2e8f0;
+    }
+
+    .data-table input,
+    .data-table select {
+      width: 90px;
+      padding: 6px 8px;
+      font-size: 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      outline: none;
+    }
+
+    .data-table select {
+      width: 115px;
+      background-color: #ffffff;
+    }
+
+    .data-table input.dumper-no-input {
+      width: 110px;
+    }
+
+    .data-table input.remarks-input {
+      width: 160px;
+    }
+
+    .data-table input:focus,
+    .data-table select:focus {
+      border-color: #f59e0b;
+    }
+
+    .calc-cell {
+      background-color: #f8fafc;
+      font-weight: 600;
+      color: #0f172a;
+      text-align: right;
+      padding: 8px 12px !important;
+    }
+
+    .tph-cell {
+      background-color: #fef3c7;
+      color: #92400e;
+    }
+
+    .summary-table-wrapper {
+      max-width: 750px;
+      overflow-x: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+    }
+
+    .summary-table th {
+      background-color: #334155;
+    }
+
+    .summary-table td {
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+
+    .summary-table tr.total-row td {
+      background-color: #fef3c7;
+      font-weight: 700;
+      color: #78350f;
+      border-top: 2px solid #f59e0b;
+    }
+
+    .table-actions {
+      margin-top: 14px;
+      display: flex;
+      justify-content: flex-start;
+    }
+
+    .add-row-btn {
+      background-color: #f59e0b;
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .add-row-btn:hover {
+      background-color: #d97706;
+    }
+
+    .remove-btn {
+      background-color: #ef4444;
+      color: #ffffff;
+      border: none;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .remove-btn:disabled {
+      background-color: #cbd5e1;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="report-header">
+      <h1>Mines Production Report</h1>
+    </header>
+
+    <main class="report-content">
+      <!-- Section 1: Production -->
+      <section class="form-section">
+        <h2>Production</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="toCrusherLine1">To crusher production (Line1)</label>
+            <input type="number" id="toCrusherLine1" name="toCrusherLine1" placeholder="0" step="any" />
+          </div>
+          <div class="form-group">
+            <label for="toCrusherLine2">To crusher production (Line2)</label>
+            <input type="number" id="toCrusherLine2" name="toCrusherLine2" placeholder="0" step="any" />
+          </div>
+          <div class="form-group">
+            <label for="fromStockLine1">From Stock (Line1)</label>
+            <input type="number" id="fromStockLine1" name="fromStockLine1" placeholder="0" step="any" />
+          </div>
+          <div class="form-group">
+            <label for="fromStockLine2">From Stock (Line2)</label>
+            <input type="number" id="fromStockLine2" name="fromStockLine2" placeholder="0" step="any" />
+          </div>
+          <div class="form-group">
+            <label for="toStockLine1">To Stock (Line1)</label>
+            <input type="number" id="toStockLine1" name="toStockLine1" placeholder="0" step="any" />
+          </div>
+          <div class="form-group">
+            <label for="toStockLine2">To Stock (Line2)</label>
+            <input type="number" id="toStockLine2" name="toStockLine2" placeholder="0" step="any" />
+          </div>
+          <div class="form-group">
+            <label for="ob">OB</label>
+            <input type="number" id="ob" name="ob" placeholder="0" step="any" />
+          </div>
+          <div class="form-group">
+            <label for="bcSoil">BC Soil</label>
+            <input type="number" id="bcSoil" name="bcSoil" placeholder="0" step="any" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Trips -->
+      <section class="form-section">
+        <h2>Trips</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="toCrusherTripsLine1">To crusher trips (Line1)</label>
+            <input type="number" id="toCrusherTripsLine1" name="toCrusherTripsLine1" placeholder="0" step="any" />
+          </div>
+          <div class="form-group">
+            <label for="toCrusherTripsLine2">To crusher trips (Line2)</label>
+            <input type="number" id="toCrusherTripsLine2" name="toCrusherTripsLine2" placeholder="0" step="any" />
+          </div>
+          <div class="form-group">
+            <label for="fromStockTripsLine1">From Stock trips (Line1)</label>
+            <input type="number" id="fromStockTripsLine1" name="fromStockTripsLine1" placeholder="0" step="any" />
+          </div>
+          <div class="form-group">
+            <label for="fromStockTripsLine2">From Stock trips (Line2)</label>
+            <input type="number" id="fromStockTripsLine2" name="fromStockTripsLine2" placeholder="0" step="any" />
+          </div>
+          <div class="form-group">
+            <label for="toStockTripsLine1">To Stock trips (Line1)</label>
+            <input type="number" id="toStockTripsLine1" name="toStockTripsLine1" placeholder="0" step="any" />
+          </div>
+          <div class="form-group">
+            <label for="toStockTripsLine2">To Stock trips (Line2)</label>
+            <input type="number" id="toStockTripsLine2" name="toStockTripsLine2" placeholder="0" step="any" />
+          </div>
+          <div class="form-group">
+            <label for="obTrips">OB trips</label>
+            <input type="number" id="obTrips" name="obTrips" placeholder="0" step="any" />
+          </div>
+          <div class="form-group">
+            <label for="bcSoilTrips">BC Soil trips</label>
+            <input type="number" id="bcSoilTrips" name="bcSoilTrips" placeholder="0" step="any" />
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Excavators -->
+      <section class="form-section">
+        <h2>Excavators Section</h2>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Excavator No</th>
+                <th>OMR</th>
+                <th>CMR</th>
+                <th>RUN HRs</th>
+                <th>Misc Hrs</th>
+                <th>Net Run Hrs</th>
+                <th>L1 To Crusher Trips</th>
+                <th>L2 To Crusher Trips</th>
+                <th>L1 From Stock Trips</th>
+                <th>L2 From Stock Trips</th>
+                <th>L1 To Stock Trips</th>
+                <th>L2 To Stock Trips</th>
+                <th>OB Trips</th>
+                <th>BC Trips</th>
+                <th>L1 To Crusher Tonnage</th>
+                <th>L2 To Crusher Tonnage</th>
+                <th>L1 From Stock Tonnage</th>
+                <th>L2 From Stock Tonnage</th>
+                <th>L1 To Stock Tonnage</th>
+                <th>L2 To Stock Tonnage</th>
+                <th>OB Tonnage</th>
+                <th>BC Tonnage</th>
+                <th>TPH</th>
+                <th>Remarks</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="excavatorTableBody"></tbody>
+          </table>
+        </div>
+        <div class="table-actions">
+          <button type="button" class="add-row-btn" id="addExcavatorBtn">+ Add Row</button>
+        </div>
+      </section>
+
+      <!-- Section 4: Dumper Production -->
+      <section class="form-section">
+        <h2>Dumper Production Table</h2>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Dumper Category</th>
+                <th>Dumper No</th>
+                <th>OMR</th>
+                <th>CMR</th>
+                <th>Run Hrs</th>
+                <th>Misc Hrs</th>
+                <th>L1 Crusher Trips</th>
+                <th>L2 Crusher Trips</th>
+                <th>L1 From Stock Trips</th>
+                <th>L2 From Stock Trips</th>
+                <th>L1 To Stock Trips</th>
+                <th>L2 To Stock Trips</th>
+                <th>OB Trips</th>
+                <th>BC Trips</th>
+                <th>L1 Crusher Ton/Trip</th>
+                <th>L2 Crusher Ton/Trip</th>
+                <th>L1 From Stock Ton/Trip</th>
+                <th>L2 From Stock Ton/Trip</th>
+                <th>L1 To Stock Ton/Trip</th>
+                <th>L2 To Stock Ton/Trip</th>
+                <th>BC Ton/Trip</th>
+                <th>OB Ton/Trip</th>
+                <th>L1 Crusher Tonnage</th>
+                <th>L2 Crusher Tonnage</th>
+                <th>L1 From Stock Tonnage</th>
+                <th>L2 From Stock Tonnage</th>
+                <th>L1 To Stock Tonnage</th>
+                <th>L2 To Stock Tonnage</th>
+                <th>OB Tonnage</th>
+                <th>BC Tonnage</th>
+                <th>TPH</th>
+                <th>Remarks</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="dumperTableBody"></tbody>
+          </table>
+        </div>
+        <div class="table-actions">
+          <button type="button" class="add-row-btn" id="addDumperBtn">+ Add Row</button>
+        </div>
+
+        <h3>Dumper Summary by Category</h3>
+        <div class="summary-table-wrapper">
+          <table class="data-table summary-table">
+            <thead>
+              <tr>
+                <th>Dumper Category</th>
+                <th style="text-align: right;">Total Tonnage</th>
+                <th style="text-align: right;">Total Run Hrs</th>
+                <th style="text-align: right;">TPH</th>
+              </tr>
+            </thead>
+            <tbody id="dumperSummaryBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const EXCAVATOR_OPTIONS = [
+      'PC1250-1',
+      'PC-1250-2',
+      'PC-950-3',
+      'PC-950-4',
+      'PC-850-5',
+      'PC-850-6',
+      'PC-450',
+    ];
+
+    const DUMPER_CATEGORIES = ['CAT 60', 'EV 70', 'HD 785'];
+
+    const formData = {
+      toCrusherLine1: '',
+      toCrusherLine2: '',
+      fromStockLine1: '',
+      fromStockLine2: '',
+      toStockLine1: '',
+      toStockLine2: '',
+      ob: '',
+      bcSoil: '',
+      toCrusherTripsLine1: '',
+      toCrusherTripsLine2: '',
+      fromStockTripsLine1: '',
+      fromStockTripsLine2: '',
+      toStockTripsLine1: '',
+      toStockTripsLine2: '',
+      obTrips: '',
+      bcSoilTrips: '',
+    };
+
+    let nextId = 1;
+    const createEmptyExcavatorRow = () => ({
+      id: nextId++,
+      excavatorNo: 'PC1250-1',
+      omr: '',
+      cmr: '',
+      miscHrs: '',
+      line1ToCrusherTrips: '',
+      line2ToCrusherTrips: '',
+      line1FromStockTrips: '',
+      line2FromStockTrips: '',
+      line1ToStockTrips: '',
+      line2ToStockTrips: '',
+      obTrips: '',
+      bcTrips: '',
+      remarks: '',
+    });
+
+    const createEmptyDumperRow = () => ({
+      id: nextId++,
+      dumperCategory: 'CAT 60',
+      dumperNo: '',
+      omr: '',
+      cmr: '',
+      miscHrs: '',
+      l1CrusherTrips: '',
+      l2CrusherTrips: '',
+      l1FromStockTrips: '',
+      l2FromStockTrips: '',
+      l1ToStockTrips: '',
+      l2ToStockTrips: '',
+      obTrips: '',
+      bcTrips: '',
+      l1CrusherTonPerTrip: '',
+      l2CrusherTonPerTrip: '',
+      l1FromStockTonPerTrip: '',
+      l2FromStockTonPerTrip: '',
+      l1ToStockTonPerTrip: '',
+      l2ToStockTonPerTrip: '',
+      bcTonPerTrip: '',
+      obTonPerTrip: '',
+      remarks: '',
+    });
+
+    let excavators = [createEmptyExcavatorRow()];
+    let dumpers = [createEmptyDumperRow()];
+
+    const safeDiv = (num, den) => {
+      const n = parseFloat(num) || 0;
+      const d = parseFloat(den) || 0;
+      return d === 0 ? 0 : n / d;
+    };
+
+    function calculateExcavatorMetrics(row) {
+      const l1CrusherFactor = safeDiv(formData.toCrusherLine1, formData.toCrusherTripsLine1);
+      const l2CrusherFactor = safeDiv(formData.toCrusherLine2, formData.toCrusherTripsLine2);
+      const l1FromStockFactor = safeDiv(formData.fromStockLine1, formData.fromStockTripsLine1);
+      const l2FromStockFactor = safeDiv(formData.fromStockLine2, formData.fromStockTripsLine2);
+      const l1ToStockFactor = safeDiv(formData.toStockLine1, formData.toStockTripsLine1);
+      const l2ToStockFactor = safeDiv(formData.toStockLine2, formData.toStockTripsLine2);
+      const obFactor = safeDiv(formData.ob, formData.obTrips);
+      const bcFactor = safeDiv(formData.bcSoil, formData.bcSoilTrips);
+
+      const omr = parseFloat(row.omr) || 0;
+      const cmr = parseFloat(row.cmr) || 0;
+      const miscHrs = parseFloat(row.miscHrs) || 0;
+      const runHrs = cmr - omr;
+      const netRunHrs = runHrs - miscHrs;
+
+      const l1CrusherTon = (parseFloat(row.line1ToCrusherTrips) || 0) * l1CrusherFactor;
+      const l2CrusherTon = (parseFloat(row.line2ToCrusherTrips) || 0) * l2CrusherFactor;
+      const l1FromStockTon = (parseFloat(row.line1FromStockTrips) || 0) * l1FromStockFactor;
+      const l2FromStockTon = (parseFloat(row.line2FromStockTrips) || 0) * l2FromStockFactor;
+      const l1ToStockTon = (parseFloat(row.line1ToStockTrips) || 0) * l1ToStockFactor;
+      const l2ToStockTon = (parseFloat(row.line2ToStockTrips) || 0) * l2ToStockFactor;
+      const obTon = (parseFloat(row.obTrips) || 0) * obFactor;
+      const bcTon = (parseFloat(row.bcTrips) || 0) * bcFactor;
+
+      const totalTonnage =
+        l1CrusherTon +
+        l2CrusherTon +
+        l1FromStockTon +
+        l2FromStockTon +
+        l1ToStockTon +
+        l2ToStockTon +
+        obTon +
+        bcTon;
+
+      const tph = netRunHrs > 0 ? totalTonnage / netRunHrs : 0;
+
+      return {
+        runHrs: runHrs.toFixed(2),
+        netRunHrs: netRunHrs.toFixed(2),
+        l1CrusherTon: l1CrusherTon.toFixed(2),
+        l2CrusherTon: l2CrusherTon.toFixed(2),
+        l1FromStockTon: l1FromStockTon.toFixed(2),
+        l2FromStockTon: l2FromStockTon.toFixed(2),
+        l1ToStockTon: l1ToStockTon.toFixed(2),
+        l2ToStockTon: l2ToStockTon.toFixed(2),
+        obTon: obTon.toFixed(2),
+        bcTon: bcTon.toFixed(2),
+        tph: tph.toFixed(2),
+      };
+    }
+
+    function calculateDumperMetrics(row) {
+      const omr = parseFloat(row.omr) || 0;
+      const cmr = parseFloat(row.cmr) || 0;
+      const runHrs = cmr - omr;
+
+      const l1CrusherTon = (parseFloat(row.l1CrusherTrips) || 0) * (parseFloat(row.l1CrusherTonPerTrip) || 0);
+      const l2CrusherTon = (parseFloat(row.l2CrusherTrips) || 0) * (parseFloat(row.l2CrusherTonPerTrip) || 0);
+      const l1FromStockTon = (parseFloat(row.l1FromStockTrips) || 0) * (parseFloat(row.l1FromStockTonPerTrip) || 0);
+      const l2FromStockTon = (parseFloat(row.l2FromStockTrips) || 0) * (parseFloat(row.l2FromStockTonPerTrip) || 0);
+      const l1ToStockTon = (parseFloat(row.l1ToStockTrips) || 0) * (parseFloat(row.l1ToStockTonPerTrip) || 0);
+      const l2ToStockTon = (parseFloat(row.l2ToStockTrips) || 0) * (parseFloat(row.l2ToStockTonPerTrip) || 0);
+      const obTon = (parseFloat(row.obTrips) || 0) * (parseFloat(row.obTonPerTrip) || 0);
+      const bcTon = (parseFloat(row.bcTrips) || 0) * (parseFloat(row.bcTonPerTrip) || 0);
+
+      const totalTonnage =
+        l1CrusherTon +
+        l2CrusherTon +
+        l1FromStockTon +
+        l2FromStockTon +
+        l1ToStockTon +
+        l2ToStockTon +
+        bcTon +
+        obTon;
+
+      const tph = runHrs > 0 ? totalTonnage / runHrs : 0;
+
+      return {
+        rawRunHrs: runHrs,
+        rawTotalTonnage: totalTonnage,
+        runHrs: runHrs.toFixed(2),
+        l1CrusherTon: l1CrusherTon.toFixed(2),
+        l2CrusherTon: l2CrusherTon.toFixed(2),
+        l1FromStockTon: l1FromStockTon.toFixed(2),
+        l2FromStockTon: l2FromStockTon.toFixed(2),
+        l1ToStockTon: l1ToStockTon.toFixed(2),
+        l2ToStockTon: l2ToStockTon.toFixed(2),
+        obTon: obTon.toFixed(2),
+        bcTon: bcTon.toFixed(2),
+        tph: tph.toFixed(2),
+      };
+    }
+
+    function updateExcavatorRowCalculations(rowId) {
+      const row = excavators.find((r) => r.id === rowId);
+      const tr = document.querySelector(`tr[data-excavator-id="${rowId}"]`);
+      if (!row || !tr) return;
+
+      const calc = calculateExcavatorMetrics(row);
+      tr.querySelector('[data-calc="runHrs"]').textContent = calc.runHrs;
+      tr.querySelector('[data-calc="netRunHrs"]').textContent = calc.netRunHrs;
+      tr.querySelector('[data-calc="l1CrusherTon"]').textContent = calc.l1CrusherTon;
+      tr.querySelector('[data-calc="l2CrusherTon"]').textContent = calc.l2CrusherTon;
+      tr.querySelector('[data-calc="l1FromStockTon"]').textContent = calc.l1FromStockTon;
+      tr.querySelector('[data-calc="l2FromStockTon"]').textContent = calc.l2FromStockTon;
+      tr.querySelector('[data-calc="l1ToStockTon"]').textContent = calc.l1ToStockTon;
+      tr.querySelector('[data-calc="l2ToStockTon"]').textContent = calc.l2ToStockTon;
+      tr.querySelector('[data-calc="obTon"]').textContent = calc.obTon;
+      tr.querySelector('[data-calc="bcTon"]').textContent = calc.bcTon;
+      tr.querySelector('[data-calc="tph"]').textContent = calc.tph;
+    }
+
+    function updateAllExcavatorCalculations() {
+      excavators.forEach((row) => updateExcavatorRowCalculations(row.id));
+    }
+
+    function updateDumperRowCalculations(rowId) {
+      const row = dumpers.find((r) => r.id === rowId);
+      const tr = document.querySelector(`tr[data-dumper-id="${rowId}"]`);
+      if (!row || !tr) return;
+
+      const calc = calculateDumperMetrics(row);
+      tr.querySelector('[data-calc="runHrs"]').textContent = calc.runHrs;
+      tr.querySelector('[data-calc="l1CrusherTon"]').textContent = calc.l1CrusherTon;
+      tr.querySelector('[data-calc="l2CrusherTon"]').textContent = calc.l2CrusherTon;
+      tr.querySelector('[data-calc="l1FromStockTon"]').textContent = calc.l1FromStockTon;
+      tr.querySelector('[data-calc="l2FromStockTon"]').textContent = calc.l2FromStockTon;
+      tr.querySelector('[data-calc="l1ToStockTon"]').textContent = calc.l1ToStockTon;
+      tr.querySelector('[data-calc="l2ToStockTon"]').textContent = calc.l2ToStockTon;
+      tr.querySelector('[data-calc="obTon"]').textContent = calc.obTon;
+      tr.querySelector('[data-calc="bcTon"]').textContent = calc.bcTon;
+      tr.querySelector('[data-calc="tph"]').textContent = calc.tph;
+    }
+
+    function renderDumperSummary() {
+      const summaryBody = document.getElementById('dumperSummaryBody');
+      const grouped = {};
+      DUMPER_CATEGORIES.forEach((cat) => {
+        grouped[cat] = { tonnage: 0, runHrs: 0 };
+      });
+
+      dumpers.forEach((row) => {
+        const calc = calculateDumperMetrics(row);
+        if (!grouped[row.dumperCategory]) {
+          grouped[row.dumperCategory] = { tonnage: 0, runHrs: 0 };
+        }
+        grouped[row.dumperCategory].tonnage += calc.rawTotalTonnage;
+        grouped[row.dumperCategory].runHrs += calc.rawRunHrs;
+      });
+
+      let grandTonnage = 0;
+      let grandRunHrs = 0;
+
+      const rowsHtml = DUMPER_CATEGORIES.map((cat) => {
+        const { tonnage, runHrs } = grouped[cat];
+        const tph = runHrs > 0 ? tonnage / runHrs : 0;
+        grandTonnage += tonnage;
+        grandRunHrs += runHrs;
+        return `
+          <tr>
+            <td><strong>${cat}</strong></td>
+            <td class="calc-cell">${tonnage.toFixed(2)}</td>
+            <td class="calc-cell">${runHrs.toFixed(2)}</td>
+            <td class="calc-cell tph-cell">${tph.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      const grandTph = grandRunHrs > 0 ? grandTonnage / grandRunHrs : 0;
+
+      summaryBody.innerHTML =
+        rowsHtml +
+        `
+        <tr class="total-row">
+          <td>Total</td>
+          <td style="text-align: right;">${grandTonnage.toFixed(2)}</td>
+          <td style="text-align: right;">${grandRunHrs.toFixed(2)}</td>
+          <td style="text-align: right;">${grandTph.toFixed(2)}</td>
+        </tr>
+      `;
+    }
+
+    function renderExcavatorTable() {
+      const tbody = document.getElementById('excavatorTableBody');
+      tbody.innerHTML = '';
+
+      excavators.forEach((row) => {
+        const calc = calculateExcavatorMetrics(row);
+        const tr = document.createElement('tr');
+        tr.setAttribute('data-excavator-id', row.id);
+
+        const optionsHtml = EXCAVATOR_OPTIONS.map(
+          (opt) => `<option value="${opt}" ${row.excavatorNo === opt ? 'selected' : ''}>${opt}</option>`
+        ).join('');
+
+        tr.innerHTML = `
+          <td>
+            <select data-field="excavatorNo">${optionsHtml}</select>
+          </td>
+          <td><input type="number" step="any" data-field="omr" value="${row.omr}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="cmr" value="${row.cmr}" placeholder="0" /></td>
+          <td class="calc-cell" data-calc="runHrs">${calc.runHrs}</td>
+          <td><input type="number" step="any" data-field="miscHrs" value="${row.miscHrs}" placeholder="0" /></td>
+          <td class="calc-cell" data-calc="netRunHrs">${calc.netRunHrs}</td>
+          <td><input type="number" step="any" data-field="line1ToCrusherTrips" value="${row.line1ToCrusherTrips}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="line2ToCrusherTrips" value="${row.line2ToCrusherTrips}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="line1FromStockTrips" value="${row.line1FromStockTrips}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="line2FromStockTrips" value="${row.line2FromStockTrips}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="line1ToStockTrips" value="${row.line1ToStockTrips}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="line2ToStockTrips" value="${row.line2ToStockTrips}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="obTrips" value="${row.obTrips}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="bcTrips" value="${row.bcTrips}" placeholder="0" /></td>
+          <td class="calc-cell" data-calc="l1CrusherTon">${calc.l1CrusherTon}</td>
+          <td class="calc-cell" data-calc="l2CrusherTon">${calc.l2CrusherTon}</td>
+          <td class="calc-cell" data-calc="l1FromStockTon">${calc.l1FromStockTon}</td>
+          <td class="calc-cell" data-calc="l2FromStockTon">${calc.l2FromStockTon}</td>
+          <td class="calc-cell" data-calc="l1ToStockTon">${calc.l1ToStockTon}</td>
+          <td class="calc-cell" data-calc="l2ToStockTon">${calc.l2ToStockTon}</td>
+          <td class="calc-cell" data-calc="obTon">${calc.obTon}</td>
+          <td class="calc-cell" data-calc="bcTon">${calc.bcTon}</td>
+          <td class="calc-cell tph-cell" data-calc="tph">${calc.tph}</td>
+          <td><input type="text" class="remarks-input" data-field="remarks" value="${row.remarks}" placeholder="Remarks..." /></td>
+          <td>
+            <button type="button" class="remove-btn" ${excavators.length === 1 ? 'disabled' : ''}>Remove</button>
+          </td>
+        `;
+
+        tr.querySelectorAll('input, select').forEach((el) => {
+          const eventName = el.tagName === 'SELECT' ? 'change' : 'input';
+          el.addEventListener(eventName, (e) => {
+            const field = e.target.getAttribute('data-field');
+            row[field] = e.target.value;
+            updateExcavatorRowCalculations(row.id);
+          });
+        });
+
+        tr.querySelector('.remove-btn').addEventListener('click', () => {
+          if (excavators.length > 1) {
+            excavators = excavators.filter((r) => r.id !== row.id);
+            renderExcavatorTable();
+          }
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderDumperTable() {
+      const tbody = document.getElementById('dumperTableBody');
+      tbody.innerHTML = '';
+
+      dumpers.forEach((row) => {
+        const calc = calculateDumperMetrics(row);
+        const tr = document.createElement('tr');
+        tr.setAttribute('data-dumper-id', row.id);
+
+        const optionsHtml = DUMPER_CATEGORIES.map(
+          (opt) => `<option value="${opt}" ${row.dumperCategory === opt ? 'selected' : ''}>${opt}</option>`
+        ).join('');
+
+        tr.innerHTML = `
+          <td>
+            <select data-field="dumperCategory">${optionsHtml}</select>
+          </td>
+          <td><input type="text" class="dumper-no-input" data-field="dumperNo" value="${row.dumperNo}" placeholder="Dumper No" /></td>
+          <td><input type="number" step="any" data-field="omr" value="${row.omr}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="cmr" value="${row.cmr}" placeholder="0" /></td>
+          <td class="calc-cell" data-calc="runHrs">${calc.runHrs}</td>
+          <td><input type="number" step="any" data-field="miscHrs" value="${row.miscHrs}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="l1CrusherTrips" value="${row.l1CrusherTrips}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="l2CrusherTrips" value="${row.l2CrusherTrips}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="l1FromStockTrips" value="${row.l1FromStockTrips}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="l2FromStockTrips" value="${row.l2FromStockTrips}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="l1ToStockTrips" value="${row.l1ToStockTrips}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="l2ToStockTrips" value="${row.l2ToStockTrips}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="obTrips" value="${row.obTrips}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="bcTrips" value="${row.bcTrips}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="l1CrusherTonPerTrip" value="${row.l1CrusherTonPerTrip}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="l2CrusherTonPerTrip" value="${row.l2CrusherTonPerTrip}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="l1FromStockTonPerTrip" value="${row.l1FromStockTonPerTrip}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="l2FromStockTonPerTrip" value="${row.l2FromStockTonPerTrip}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="l1ToStockTonPerTrip" value="${row.l1ToStockTonPerTrip}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="l2ToStockTonPerTrip" value="${row.l2ToStockTonPerTrip}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="bcTonPerTrip" value="${row.bcTonPerTrip}" placeholder="0" /></td>
+          <td><input type="number" step="any" data-field="obTonPerTrip" value="${row.obTonPerTrip}" placeholder="0" /></td>
+          <td class="calc-cell" data-calc="l1CrusherTon">${calc.l1CrusherTon}</td>
+          <td class="calc-cell" data-calc="l2CrusherTon">${calc.l2CrusherTon}</td>
+          <td class="calc-cell" data-calc="l1FromStockTon">${calc.l1FromStockTon}</td>
+          <td class="calc-cell" data-calc="l2FromStockTon">${calc.l2FromStockTon}</td>
+          <td class="calc-cell" data-calc="l1ToStockTon">${calc.l1ToStockTon}</td>
+          <td class="calc-cell" data-calc="l2ToStockTon">${calc.l2ToStockTon}</td>
+          <td class="calc-cell" data-calc="obTon">${calc.obTon}</td>
+          <td class="calc-cell" data-calc="bcTon">${calc.bcTon}</td>
+          <td class="calc-cell tph-cell" data-calc="tph">${calc.tph}</td>
+          <td><input type="text" class="remarks-input" data-field="remarks" value="${row.remarks}" placeholder="Remarks..." /></td>
+          <td>
+            <button type="button" class="remove-btn" ${dumpers.length === 1 ? 'disabled' : ''}>Remove</button>
+          </td>
+        `;
+
+        tr.querySelectorAll('input, select').forEach((el) => {
+          const eventName = el.tagName === 'SELECT' ? 'change' : 'input';
+          el.addEventListener(eventName, (e) => {
+            const field = e.target.getAttribute('data-field');
+            row[field] = e.target.value;
+            updateDumperRowCalculations(row.id);
+            renderDumperSummary();
+          });
+        });
+
+        tr.querySelector('.remove-btn').addEventListener('click', () => {
+          if (dumpers.length > 1) {
+            dumpers = dumpers.filter((r) => r.id !== row.id);
+            renderDumperTable();
+            renderDumperSummary();
+          }
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Bind main Production and Trips inputs
+    Object.keys(formData).forEach((key) => {
+      const input = document.getElementById(key);
+      if (input) {
+        input.addEventListener('input', (e) => {
+          formData[key] = e.target.value;
+          updateAllExcavatorCalculations();
+        });
+      }
+    });
+
+    // Bind Add Row buttons
+    document.getElementById('addExcavatorBtn').addEventListener('click', () => {
+      excavators.push(createEmptyExcavatorRow());
+      renderExcavatorTable();
+    });
+
+    document.getElementById('addDumperBtn').addEventListener('click', () => {
+      dumpers.push(createEmptyDumperRow());
+      renderDumperTable();
+      renderDumperSummary();
+    });
+
+    // Initial render
+    renderExcavatorTable();
+    renderDumperTable();
+    renderDumperSummary();
+  </script>
+</body>
+</html>
